@@ -68,4 +68,18 @@ describe("Basic protoboard test", () => {
 
         assert.equal(pb.get(pos), 1n);
     });
+
+    // Regression test: with the number of elements and without their size, it returned an empty array
+    it("Can `get` several elements", async() => {
+        const n8=8;
+
+        const pb = await buildProtoboard(function() {}, n8);
+
+        const p = pb.alloc(n8*3);
+        pb.set(p, [1n, 2n, 3n]);
+
+        assert.strictEqual(pb.get(p), 1n);
+        assert.deepStrictEqual(pb.get(p, 3), [1n, 2n, 3n]);
+        assert.deepStrictEqual(pb.get(p, 2, n8), [1n, 2n]);
+    });
 });
