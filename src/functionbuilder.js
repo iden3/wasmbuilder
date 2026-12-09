@@ -67,7 +67,8 @@ export class FunctionBuilder {
         const length = _length || 1;
         if (this.localIdxByName[localName])
             throw new Error(`local already exists. Function: ${this.fnName}, Param: ${localName} `);
-        const idx = this.nextLocal++;
+        const idx = this.nextLocal;
+        this.nextLocal += length;
         this.localIdxByName[localName] = idx;
         this.locals.push({
             type: localType,

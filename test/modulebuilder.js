@@ -290,4 +290,27 @@ describe("Modules that run in the engine", () => {
         assert.strictEqual(exports.apply(0, 7), 14);
         assert.strictEqual(exports.apply(1, 7), 49);
     });
+
+    // Regression test: the locals that followed one of several slots got the index of one of its slots
+    it("Should index the locals that follow a local of several slots", async () => {
+        const module = new ModuleBuilder();
+
+        const f = module.addFunction("inc");
+        f.addParam("x", "i64");
+        f.addLocal("a", "i32", 3);
+        f.addLocal("b", "i64");
+        f.setReturnType("i64");
+
+        const c = f.getCodeBuilder();
+        f.addCode(
+            c.setLocal("b", c.i64_add(c.getLocal("x"), c.i64_const(1))),
+            c.getLocal("b")
+        );
+
+        module.exportFunction("inc");
+
+        const { exports } = await instantiate(module);
+
+        assert.strictEqual(exports.inc(41n), 42n);
+    });
 });
