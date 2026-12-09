@@ -83,7 +83,7 @@ export class ModuleBuilderWat {
             throw new Error(`Function already defined: ${fnName}`);
 
         if (  (this.functions.length>0)
-            &&(this.functions[this.functions.length-1].type == "internal"))
+            &&(this.functions[this.functions.length-1].fnType == "internal"))
             throw new Error(`Import functions must be declared before internal: ${fnName}`);
 
         let fieldName = _fieldName || fnName;

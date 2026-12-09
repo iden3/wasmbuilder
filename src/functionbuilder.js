@@ -54,7 +54,7 @@ export class FunctionBuilder {
     }
 
     addParam(paramName, paramType) {
-        if (this.localIdxByName[paramName])
+        if (typeof(this.localIdxByName[paramName]) !== "undefined")
             throw new Error(`param already exists. Function: ${this.fnName}, Param: ${paramName} `);
         const idx = this.nextLocal++;
         this.localIdxByName[paramName] = idx;
@@ -65,7 +65,7 @@ export class FunctionBuilder {
 
     addLocal(localName, localType, _length) {
         const length = _length || 1;
-        if (this.localIdxByName[localName])
+        if (typeof(this.localIdxByName[localName]) !== "undefined")
             throw new Error(`local already exists. Function: ${this.fnName}, Param: ${localName} `);
         const idx = this.nextLocal;
         this.nextLocal += length;

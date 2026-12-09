@@ -22,7 +22,7 @@ import * as utils from "./utils.js";
 export class CodeBuilder {
     constructor(func) {
         this.func = func;
-        this.functionName = func.functionName;
+        this.functionName = func.fnName;
         this.module = func.module;
     }
 

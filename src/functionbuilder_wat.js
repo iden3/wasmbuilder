@@ -44,7 +44,7 @@ export class FunctionBuilderWat {
     }
 
     addParam(paramName, paramType) {
-        if (this.localIdxByName[paramName])
+        if (typeof(this.localIdxByName[paramName]) !== "undefined")
             throw new Error(`param already exists. Function: ${this.fnName}, Param: ${paramName} `);
         const idx = this.nextLocal++;
         this.localIdxByName[paramName] = idx;
@@ -58,7 +58,7 @@ export class FunctionBuilderWat {
         if ((typeof _length != "undefined") && (_length != 1)) {
             throw new Error("Locals greater than 1 not implemented");
         }
-        if (this.localIdxByName[localName])
+        if (typeof(this.localIdxByName[localName]) !== "undefined")
             throw new Error(`local already exists. Function: ${this.fnName}, Param: ${localName} `);
         const idx = this.nextLocal++;
         this.localIdxByName[localName] = idx;
