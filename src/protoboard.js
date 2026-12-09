@@ -153,14 +153,11 @@ class Protoboard {
     }
 
     get(pos, nElements, nBytes) {
+        if (typeof nElements == "undefined") {
+            nElements = 1;
+        }
         if (typeof nBytes == "undefined") {
-            if (typeof nElements == "undefined") {
-                nElements = 1;
-                nBytes = this.defBytes;
-            } else {
-                nElements = nBytes;
-                nBytes = this.defBytes;
-            }
+            nBytes = this.defBytes;
         }
 
         const words = Math.floor((nBytes -1)/4)+1;

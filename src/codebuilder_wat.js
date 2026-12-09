@@ -22,7 +22,7 @@ import * as utils from "./utils.js";
 export class CodeBuilderWat {
     constructor(func) {
         this.func = func;
-        this.functionName = func.functionName;
+        this.functionName = func.fnName;
         this.module = func.module;
     }
 
@@ -210,6 +210,8 @@ export class CodeBuilderWat {
     i64_shr_u(op1code, op2code) { return [op1code, op2code, "i64.shr_u"]; }
     i64_extend_i32_s(op1code) { return [op1code, "i64.extend_s/i32"]; }
     i64_extend_i32_u(op1code) { return [op1code, "i64.extend_u/i32"]; }
+    i64_clz(op1code) { return [op1code, "i64.clz"]; }
+    i64_ctz(op1code) { return [op1code, "i64.ctz"]; }
 
 
     i32_eqz(op1code) { return [op1code, "i32.eqz"]; }
@@ -239,8 +241,13 @@ export class CodeBuilderWat {
     i32_rotl(op1code, op2code) { return [op1code, op2code, "i32.rotl"]; }
     i32_rotr(op1code, op2code) { return [op1code, op2code, "i32.rotr"]; }
     i32_wrap_i64(op1code) { return [op1code, "i32.wrap/i64"]; }
+    i32_clz(op1code) { return [op1code, "i32.clz"]; }
+    i32_ctz(op1code) { return [op1code, "i32.ctz"]; }
 
-    ureachable() { return "unreachable"; }
+    unreachable() { return "unreachable"; }
+
+    // The name that unreachable had, with a typo. Kept for the code that already calls it.
+    ureachable() { return this.unreachable(); }
 
     current_memory() { return "current_memory"; }
 
