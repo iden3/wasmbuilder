@@ -193,7 +193,7 @@ function ident(text) {
 class CodeBuilder {
     constructor(func) {
         this.func = func;
-        this.functionName = func.functionName;
+        this.functionName = func.fnName;
         this.module = func.module;
     }
 
@@ -571,7 +571,7 @@ class FunctionBuilder {
     }
 
     addParam(paramName, paramType) {
-        if (this.localIdxByName[paramName])
+        if (typeof(this.localIdxByName[paramName]) !== "undefined")
             throw new Error(`param already exists. Function: ${this.fnName}, Param: ${paramName} `);
         const idx = this.nextLocal++;
         this.localIdxByName[paramName] = idx;
@@ -582,9 +582,10 @@ class FunctionBuilder {
 
     addLocal(localName, localType, _length) {
         const length = _length || 1;
-        if (this.localIdxByName[localName])
+        if (typeof(this.localIdxByName[localName]) !== "undefined")
             throw new Error(`local already exists. Function: ${this.fnName}, Param: ${localName} `);
-        const idx = this.nextLocal++;
+        const idx = this.nextLocal;
+        this.nextLocal += length;
         this.localIdxByName[localName] = idx;
         this.locals.push({
             type: localType,
@@ -703,7 +704,7 @@ class ModuleBuilder {
             throw new Error(`Function already defined: ${fnName}`);
 
         if (  (this.functions.length>0)
-            &&(this.functions[this.functions.length-1].type == "internal"))
+            &&(this.functions[this.functions.length-1].fnType == "internal"))
             throw new Error(`Import functions must be declared before internal: ${fnName}`);
 
         let fieldName = _fieldName || fnName;
@@ -956,7 +957,7 @@ class ModuleBuilder {
 class CodeBuilderWat {
     constructor(func) {
         this.func = func;
-        this.functionName = func.functionName;
+        this.functionName = func.fnName;
         this.module = func.module;
     }
 
@@ -1144,6 +1145,8 @@ class CodeBuilderWat {
     i64_shr_u(op1code, op2code) { return [op1code, op2code, "i64.shr_u"]; }
     i64_extend_i32_s(op1code) { return [op1code, "i64.extend_s/i32"]; }
     i64_extend_i32_u(op1code) { return [op1code, "i64.extend_u/i32"]; }
+    i64_clz(op1code) { return [op1code, "i64.clz"]; }
+    i64_ctz(op1code) { return [op1code, "i64.ctz"]; }
 
 
     i32_eqz(op1code) { return [op1code, "i32.eqz"]; }
@@ -1173,8 +1176,13 @@ class CodeBuilderWat {
     i32_rotl(op1code, op2code) { return [op1code, op2code, "i32.rotl"]; }
     i32_rotr(op1code, op2code) { return [op1code, op2code, "i32.rotr"]; }
     i32_wrap_i64(op1code) { return [op1code, "i32.wrap/i64"]; }
+    i32_clz(op1code) { return [op1code, "i32.clz"]; }
+    i32_ctz(op1code) { return [op1code, "i32.ctz"]; }
 
-    ureachable() { return "unreachable"; }
+    unreachable() { return "unreachable"; }
+
+    // The name that unreachable had, with a typo. Kept for the code that already calls it.
+    ureachable() { return this.unreachable(); }
 
     current_memory() { return "current_memory"; }
 
@@ -1225,7 +1233,7 @@ class FunctionBuilderWat {
     }
 
     addParam(paramName, paramType) {
-        if (this.localIdxByName[paramName])
+        if (typeof(this.localIdxByName[paramName]) !== "undefined")
             throw new Error(`param already exists. Function: ${this.fnName}, Param: ${paramName} `);
         const idx = this.nextLocal++;
         this.localIdxByName[paramName] = idx;
@@ -1239,7 +1247,7 @@ class FunctionBuilderWat {
         if ((typeof _length != "undefined") && (_length != 1)) {
             throw new Error("Locals greater than 1 not implemented");
         }
-        if (this.localIdxByName[localName])
+        if (typeof(this.localIdxByName[localName]) !== "undefined")
             throw new Error(`local already exists. Function: ${this.fnName}, Param: ${localName} `);
         const idx = this.nextLocal++;
         this.localIdxByName[localName] = idx;
@@ -1403,7 +1411,7 @@ class ModuleBuilderWat {
             throw new Error(`Function already defined: ${fnName}`);
 
         if (  (this.functions.length>0)
-            &&(this.functions[this.functions.length-1].type == "internal"))
+            &&(this.functions[this.functions.length-1].fnType == "internal"))
             throw new Error(`Import functions must be declared before internal: ${fnName}`);
 
         let fieldName = _fieldName || fnName;
@@ -1721,14 +1729,11 @@ class Protoboard {
     }
 
     get(pos, nElements, nBytes) {
+        if (typeof nElements == "undefined") {
+            nElements = 1;
+        }
         if (typeof nBytes == "undefined") {
-            if (typeof nElements == "undefined") {
-                nElements = 1;
-                nBytes = this.defBytes;
-            } else {
-                nElements = nBytes;
-                nBytes = this.defBytes;
-            }
+            nBytes = this.defBytes;
         }
 
         const words = Math.floor((nBytes -1)/4)+1;
